@@ -1,9 +1,9 @@
 import Link from 'next/link'
 import ProductCard from '@/components/ui/ProductCard'
-import { getProducts } from '@/lib/products'
+import { getProductsForCollection } from '@/lib/products'
 
 export default async function FeaturedCollection() {
-  const products = await getProducts()
+  const products = await getProductsForCollection('so-fly')
   const featured = products.slice(0, 4)
 
   return (

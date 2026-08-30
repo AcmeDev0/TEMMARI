@@ -1,14 +1,15 @@
 import {createClient} from 'next-sanity'
-import imageUrlBuilder, {type SanityImageSource} from '@sanity/image-url'
+import {createImageUrlBuilder} from '@sanity/image-url'
+import {apiVersion, dataset, projectId} from '@/sanity/env'
 
 export const client = createClient({
-  projectId: '1uozlcg2',
-  dataset: 'production',
-  apiVersion: '2024-01-01',
+  projectId,
+  dataset,
+  apiVersion,
   useCdn: true,
 })
 
-const builder = imageUrlBuilder(client)
+const builder = createImageUrlBuilder(client)
 
 export function urlFor(source: any) {
   return builder.image(source)

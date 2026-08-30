@@ -21,13 +21,13 @@ const PLACEHOLDER_STYLES: Record<string, string> = {
 function getImageUrl(image?: Product['image']) {
   if (!image) return undefined
   if (typeof image === 'string') return image
-  return urlFor(image).width(600).height(800).fit('crop').url()
+  return urlFor(image).width(720).height(960).fit('crop').quality(85).auto('format').url()
 }
 
 export default function ProductCard({ product }: ProductCardProps) {
-  const { slug, name, category, price, badge, placeholderClass, description, image } = product
+  const { slug, name, category, price, badge, placeholderClass, description, image, images } = product
   const [expanded, setExpanded] = useState(false)
-  const imageUrl = getImageUrl(image)
+  const imageUrl = getImageUrl(images?.[0] ?? image)
   const waMessage = encodeURIComponent(`Hi! I'm interested in: ${name} (₦${price.toLocaleString()})`)
   const waUrl = `${WA_LINK}?text=${waMessage}`
 
@@ -47,7 +47,7 @@ export default function ProductCard({ product }: ProductCardProps) {
               fill
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
               className="card__img"
-              style={{ objectFit: 'cover', objectPosition: 'top center' }}
+              style={{ objectFit: 'cover' }}
             />
           ) : (
             <div

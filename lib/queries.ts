@@ -8,7 +8,17 @@ export const productsQuery = groq`
     price,
     description,
     image,
-    category,
+    images,
+    sizeGuide,
+    collection,
+    "category": select(
+      collection == "so-fly" => "So Fly Collection",
+      collection == "mens" => "Men's Wear",
+      collection == "womens" => "Women's Wear",
+      collection == "corporate" => "Corporate Sets",
+      collection == "accessories" => "Accessories",
+      category
+    ),
     "slug": slug.current,
     badge,
     fabric,
@@ -27,7 +37,17 @@ export const productBySlugQuery = groq`
     price,
     description,
     image,
-    category,
+    images,
+    sizeGuide,
+    collection,
+    "category": select(
+      collection == "so-fly" => "So Fly Collection",
+      collection == "mens" => "Men's Wear",
+      collection == "womens" => "Women's Wear",
+      collection == "corporate" => "Corporate Sets",
+      collection == "accessories" => "Accessories",
+      category
+    ),
     "slug": slug.current,
     badge,
     fabric,
@@ -39,14 +59,27 @@ export const productBySlugQuery = groq`
 `
 
 export const collectionProductsQuery = groq`
-  *[_type == "product" && category == $category] | order(_createdAt desc) {
+  *[_type == "product" && (
+    collection == $collection ||
+    (!defined(collection) && category == $legacyCategory)
+  )] | order(_createdAt desc) {
     "_id": _id,
     "id": _id,
     name,
     price,
     description,
     image,
-    category,
+    images,
+    sizeGuide,
+    collection,
+    "category": select(
+      collection == "so-fly" => "So Fly Collection",
+      collection == "mens" => "Men's Wear",
+      collection == "womens" => "Women's Wear",
+      collection == "corporate" => "Corporate Sets",
+      collection == "accessories" => "Accessories",
+      category
+    ),
     "slug": slug.current,
     badge,
     fabric,

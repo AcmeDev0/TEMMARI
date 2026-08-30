@@ -1,15 +1,16 @@
 import {defineConfig} from 'sanity'
 import {structureTool} from 'sanity/structure'
 import {visionTool} from '@sanity/vision'
-import {schemaTypes} from './schemaTypes'   // ← this line is critical
+import {schemaTypes} from './schemaTypes'
+import {structure} from './structure'
 
 export default defineConfig({
   name: 'default',
   title: 'temmari',
   projectId: '1uozlcg2',
   dataset: 'production',
-  plugins: [structureTool(), visionTool()],
+  plugins: [structureTool({structure}), visionTool()],
   schema: {
-    types: schemaTypes,    // ← and this one
+    types: schemaTypes,
   },
 })

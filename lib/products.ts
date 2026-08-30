@@ -48,21 +48,21 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
 
 export async function getProductsForCollection(collectionSlug: string): Promise<Product[]> {
   try {
-    if (collectionSlug === 'so-fly') {
-      return await getProducts()
-    }
-
-    const categoryMap: Record<string, string> = {
+    const legacyCategoryMap: Record<string, string> = {
+      'so-fly': '__no_legacy_collection__',
       mens: "Men's Suits",
       womens: "Women's Collection",
       corporate: 'Corporate',
       accessories: 'Accessories',
     }
 
-    const category = categoryMap[collectionSlug]
-    if (!category) return []
+    const legacyCategory = legacyCategoryMap[collectionSlug]
+    if (!legacyCategory) return []
 
-    return await client.fetch(collectionProductsQuery, { category })
+    return await client.fetch(collectionProductsQuery, {
+      collection: collectionSlug,
+      legacyCategory,
+    })
   } catch (error) {
     console.error('Failed to fetch collection products:', error)
     return []
