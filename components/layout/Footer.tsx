@@ -69,7 +69,7 @@ function FooterCol({ title, links }: { title: string; links: { label: string; hr
       <h3 className="col-title">{title}</h3>
       <ul className="col-links">
         {links.map(({ label, href }) => (
-          <li key={href}>
+          <li key={`${href}-${label}`}>
             <Link href={href} className="col-link">{label}</Link>
           </li>
         ))}

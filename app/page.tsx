@@ -13,9 +13,6 @@ export const metadata: Metadata = {
     'Shop the So Fly debut collection. Sophisticated, inclusive fashion for every body and every budget. Bespoke tailoring available.',
 }
 
-// Refresh Sanity-powered homepage products without requiring a new deployment.
-export const revalidate = 60
-
 export default function HomePage() {
   return (
     <>

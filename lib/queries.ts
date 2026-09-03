@@ -15,6 +15,7 @@ export const productsQuery = groq`
       collection == "so-fly" => "So Fly Collection",
       collection == "mens" => "Men's Wear",
       collection == "womens" => "Women's Wear",
+      collection == "poise" => "Poise Collection",
       collection == "corporate" => "Corporate Sets",
       collection == "accessories" => "Accessories",
       category
@@ -44,6 +45,7 @@ export const productBySlugQuery = groq`
       collection == "so-fly" => "So Fly Collection",
       collection == "mens" => "Men's Wear",
       collection == "womens" => "Women's Wear",
+      collection == "poise" => "Poise Collection",
       collection == "corporate" => "Corporate Sets",
       collection == "accessories" => "Accessories",
       category
@@ -60,7 +62,8 @@ export const productBySlugQuery = groq`
 
 export const collectionProductsQuery = groq`
   *[_type == "product" && (
-    collection == $collection ||
+    collection in $collections ||
+    ($includeNamedPoise && collection == "womens" && name match "*Poise*") ||
     (!defined(collection) && category == $legacyCategory)
   )] | order(_createdAt desc) {
     "_id": _id,
@@ -73,9 +76,11 @@ export const collectionProductsQuery = groq`
     sizeGuide,
     collection,
     "category": select(
+      $includeNamedPoise && collection == "womens" && name match "*Poise*" => "Poise Collection",
       collection == "so-fly" => "So Fly Collection",
       collection == "mens" => "Men's Wear",
       collection == "womens" => "Women's Wear",
+      collection == "poise" => "Poise Collection",
       collection == "corporate" => "Corporate Sets",
       collection == "accessories" => "Accessories",
       category

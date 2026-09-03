@@ -10,6 +10,7 @@ const COLLECTIONS = [
   { slug: 'so-fly', label: 'So Fly Collection' },
   { slug: 'mens', label: "Men's Wear" },
   { slug: 'womens', label: "Women's Wear" },
+  { slug: 'poise', label: 'Poise Collection', parent: "Women's Wear" },
   { slug: 'corporate', label: 'Corporate Sets' },
   { slug: 'accessories', label: 'Accessories' },
 ]
@@ -26,6 +27,9 @@ export default function CollectionsPage() {
         <div className="collections__grid">
           {COLLECTIONS.map((collection) => (
             <Link key={collection.slug} href={`/collections/${collection.slug}`} className="collection-card">
+              {'parent' in collection && collection.parent ? (
+                <span className="collection-card__parent">{collection.parent}</span>
+              ) : null}
               <span>{collection.label}</span>
             </Link>
           ))}

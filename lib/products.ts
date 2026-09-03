@@ -28,7 +28,7 @@ export const categories: Category[] = [
 
 export async function getProducts(): Promise<Product[]> {
   try {
-    const results = await client.fetch(productsQuery)
+    const results = await client.fetch(productsQuery, {}, {next: {revalidate: 60}})
     console.log('Sanity products fetched:', results.length)
     return results
   } catch (error) {
@@ -39,7 +39,7 @@ export async function getProducts(): Promise<Product[]> {
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
   try {
-    return await client.fetch(productBySlugQuery, { slug })
+    return await client.fetch(productBySlugQuery, {slug}, {next: {revalidate: 60}})
   } catch (error) {
     console.error('Failed to fetch product:', error)
     return null
@@ -52,17 +52,29 @@ export async function getProductsForCollection(collectionSlug: string): Promise<
       'so-fly': '__no_legacy_collection__',
       mens: "Men's Suits",
       womens: "Women's Collection",
+      poise: '__no_legacy_collection__',
       corporate: 'Corporate',
       accessories: 'Accessories',
     }
 
+    const collectionMap: Record<string, string[]> = {
+      'so-fly': ['so-fly'],
+      mens: ['mens'],
+      womens: ['womens', 'poise'],
+      poise: ['poise'],
+      corporate: ['corporate'],
+      accessories: ['accessories'],
+    }
+
     const legacyCategory = legacyCategoryMap[collectionSlug]
-    if (!legacyCategory) return []
+    const collections = collectionMap[collectionSlug]
+    if (!legacyCategory || !collections) return []
 
     return await client.fetch(collectionProductsQuery, {
-      collection: collectionSlug,
+      collections,
+      includeNamedPoise: collectionSlug === 'poise',
       legacyCategory,
-    })
+    }, {next: {revalidate: 60}})
   } catch (error) {
     console.error('Failed to fetch collection products:', error)
     return []

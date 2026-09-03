@@ -13,7 +13,11 @@ const COLLECTIONS: Record<string, { title: string; description: string }> = {
   },
   womens: {
     title: "Women's Wear",
-    description: 'Bold, polished tailoring designed for confident dressing.',
+    description: 'Bold, polished tailoring designed for confident dressing, including the Poise Collection.',
+  },
+  poise: {
+    title: 'Poise Collection',
+    description: "A refined edit within Women's Wear, created for effortless confidence and composed statement dressing.",
   },
   corporate: {
     title: 'Corporate Sets',

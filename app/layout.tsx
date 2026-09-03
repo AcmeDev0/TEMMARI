@@ -24,7 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body>
         <Navbar />
-        <main id="main-content">{children}</main>
+        <div id="main-content">{children}</div>
         <Footer />
       </body>
     </html>

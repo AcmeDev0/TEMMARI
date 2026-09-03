@@ -38,8 +38,8 @@ export default function ProductCard({ product }: ProductCardProps) {
   return (
     <article className="card">
       {/* Image */}
-      <Link href={`/products/${slug}`} className="card__image-link" tabIndex={-1} aria-hidden="true">
-        <div className="card__image">
+      <div className="card__image">
+        <Link href={`/products/${slug}`} className="card__image-link" tabIndex={-1} aria-hidden="true">
           {imageUrl ? (
             <Image
               src={imageUrl}
@@ -56,16 +56,16 @@ export default function ProductCard({ product }: ProductCardProps) {
             />
           )}
           {badge && <span className="card__badge">{badge}</span>}
-          <div className="card__actions">
-            <a href={waUrl} target="_blank" rel="noopener noreferrer" className="card__action-btn">
-              Enquire on WhatsApp
-            </a>
-            <Link href={`/products/${slug}#quote`} className="card__action-btn">
-              Request a Quote
-            </Link>
-          </div>
+        </Link>
+        <div className="card__actions">
+          <a href={waUrl} target="_blank" rel="noopener noreferrer" className="card__action-btn">
+            Enquire on WhatsApp
+          </a>
+          <Link href={`/products/${slug}#quote`} className="card__action-btn">
+            Request a Quote
+          </Link>
         </div>
-      </Link>
+      </div>
 
       {/* Meta */}
       <div className="card__meta">

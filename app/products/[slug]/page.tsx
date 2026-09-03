@@ -1,7 +1,7 @@
 import Image from 'next/image'
-import {notFound} from 'next/navigation'
-import {formatPrice, getProductBySlug, WA_LINK} from '@/lib/products'
-import {urlFor} from '@/lib/sanity'
+import { notFound } from 'next/navigation'
+import { formatPrice, getProductBySlug, WA_LINK } from '@/lib/products'
+import { urlFor } from '@/lib/sanity'
 import type {ProductImage} from '@/types'
 
 const viewLabels: Record<NonNullable<ProductImage['view']>, string> = {
@@ -25,7 +25,7 @@ function getSizeGuideUrl(image?: unknown) {
   return urlFor(image as any).width(1400).fit('max').quality(90).auto('format').url()
 }
 
-export default async function ProductPage({params}: {params: {slug: string}}) {
+export default async function ProductPage({ params }: { params: { slug: string } }) {
   const product = await getProductBySlug(params.slug)
 
   if (!product) {
@@ -50,7 +50,6 @@ export default async function ProductPage({params}: {params: {slug: string}}) {
           <span className="eyebrow-line" />
           <span className="eyebrow-text">{product.category}</span>
         </div>
-
         <div className="product__layout">
           <section className="product__gallery" aria-label={`${product.name} image gallery`}>
             {galleryImages.map((galleryImage, index) => {
@@ -107,12 +106,7 @@ export default async function ProductPage({params}: {params: {slug: string}}) {
               </figure>
             )}
 
-            <a
-              href={`${WA_LINK}?text=${encodeURIComponent(`Hi! I want to order: ${product.name}`)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-fill"
-            >
+            <a href={`${WA_LINK}?text=${encodeURIComponent(`Hi! I want to order: ${product.name}`)}`} target="_blank" rel="noopener noreferrer" className="btn btn-fill">
               Enquire on WhatsApp
             </a>
           </section>

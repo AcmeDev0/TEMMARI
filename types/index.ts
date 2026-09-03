@@ -13,7 +13,7 @@ export interface Product {
   slug: string
   name: string
   category: string
-  collection?: 'so-fly' | 'mens' | 'womens' | 'corporate' | 'accessories'
+  collection?: 'so-fly' | 'mens' | 'womens' | 'poise' | 'corporate' | 'accessories'
   price: number
   badge?: 'New Arrival' | 'Bestseller' | 'Limited'
   description?: string
