@@ -1,65 +1,31 @@
-import { notFound } from 'next/navigation'
-import ProductCard from '@/components/ui/ProductCard'
-import { getProductsForCollection } from '@/lib/products'
+import type {Metadata} from 'next'
+import {notFound} from 'next/navigation'
+import CollectionListing from '@/components/collections/CollectionListing'
+import {getCollection} from '@/lib/catalog'
+import {getProducts, getProductsForCollection, getProductsForAudience} from '@/lib/products'
 
-const COLLECTIONS: Record<string, { title: string; description: string }> = {
-  'so-fly': {
-    title: 'So Fly Collection',
-    description: 'Our debut collection of statement tailoring, ready-to-wear looks, and premium finishing.',
-  },
-  mens: {
-    title: "Men's Suits & Blazers",
-    description: 'Structured pieces built for credibility, comfort, and versatility.',
-  },
-  womens: {
-    title: "Women's Wear",
-    description: 'Bold, polished tailoring designed for confident dressing, including the Poise Collection.',
-  },
-  poise: {
-    title: 'Poise Collection',
-    description: "A refined edit within Women's Wear, created for effortless confidence and composed statement dressing.",
-  },
-  corporate: {
-    title: 'Corporate Sets',
-    description: 'Work-ready ensembles that deliver authority and elegance.',
-  },
-  accessories: {
-    title: 'Accessories',
-    description: 'Signature finishing pieces to complete the look.',
-  },
-} as const
-
-export default async function CollectionPage({ params }: { params: { slug: string } }) {
-  const collection = COLLECTIONS[params.slug]
-
-  if (!collection) {
-    return notFound()
+function pageInfo(slug: string) {
+  const collection = getCollection(slug)
+  if (collection) return {title: collection.label, description: collection.description, collection: collection.slug}
+  // Existing inbound URLs remain audience listings, not primary collections.
+  if (slug === 'mens' || slug === 'womens') return {
+    title: slug === 'mens' ? "Men's Wear" : "Women's Wear",
+    description: 'Discover pieces across the Temmari collections.',
+    collection: undefined,
   }
-
-  const products = await getProductsForCollection(params.slug)
-
-  return (
-    <main className="page page--collection">
-      <div className="page__inner">
-        <div className="eyebrow">
-          <span className="eyebrow-line" />
-          <span className="eyebrow-text">{collection.title}</span>
-        </div>
-        <h1 className="section-heading">{collection.title}</h1>
-        <p className="page__intro">{collection.description}</p>
-
-        {products.length > 0 ? (
-          <div className="collection-products">
-            {products.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        ) : (
-          <div className="page__section">
-            <p>Explore our pieces and contact us for styling suggestions or bespoke requests.</p>
-          </div>
-        )}
-      </div>
-    </main>
-  )
+  if (slug === 'all') return {title: 'All pieces', description: 'Explore the complete Temmari edit.', collection: undefined}
+  return null
+}
+export async function generateMetadata({params}: {params: {slug: string}}): Promise<Metadata> {
+  const info = pageInfo(params.slug)
+  return info ? {title: info.title, description: info.description, alternates: {canonical: `/collections/${params.slug}`}} : {title: 'Collection not found'}
+}
+export default async function CollectionPage({params}: {params: {slug: string}}) {
+  const info = pageInfo(params.slug)
+  if (!info) notFound()
+  const products = params.slug === 'all' ? await getProducts()
+    : params.slug === 'mens' || params.slug === 'womens'
+      ? await getProductsForAudience(params.slug === 'mens' ? 'men' : 'women')
+      : await getProductsForCollection(params.slug)
+  return <CollectionListing {...info} products={products} />
 }

@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { WA_LINK } from '@/lib/products'
+import { WA_LINK } from '@/lib/commerce'
 
 export default function CtaStrip() {
   return (

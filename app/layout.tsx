@@ -4,6 +4,7 @@ import Footer from '@/components/layout/Footer'
 import '../styles/globals.css'
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://www.temmari.com'),
   title: {
     default: 'Temmari — Limitless Classic Styling',
     template: '%s | Temmari',

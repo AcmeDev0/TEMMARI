@@ -4,7 +4,8 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { useState } from 'react'
 import type { Product } from '@/types'
-import { formatPrice, WA_LINK } from '@/lib/products'
+import { WA_LINK } from '@/lib/commerce'
+import ProductPrice from './ProductPrice'
 import { urlFor } from '@/lib/sanity'
 
 interface ProductCardProps {
@@ -27,7 +28,7 @@ function getImageUrl(image?: Product['image']) {
 export default function ProductCard({ product }: ProductCardProps) {
   const { slug, name, category, price, badge, placeholderClass, description, image, images } = product
   const [expanded, setExpanded] = useState(false)
-  const imageUrl = getImageUrl(images?.[0] ?? image)
+  const imageUrl = getImageUrl(image ?? images?.[0])
   const waMessage = encodeURIComponent(`Hi! I'm interested in: ${name} (₦${price.toLocaleString()})`)
   const waUrl = `${WA_LINK}?text=${waMessage}`
 
@@ -91,7 +92,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           </div>
         )}
 
-        <p className="card__price">{formatPrice(price)}</p>
+        <p className="card__price"><ProductPrice price={price} compareAtPrice={product.compareAtPrice} /></p>
       </div>
     </article>
   )

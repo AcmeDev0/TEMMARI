@@ -1,40 +1,22 @@
-import type { Metadata } from 'next'
+import type {Metadata} from 'next'
 import Link from 'next/link'
+import {COLLECTIONS, AUDIENCES} from '@/lib/catalog'
 
-export const metadata: Metadata = {
-  title: 'Collections — Temmari',
-  description: 'Explore Temmari collections and curated looks for every occasion.',
-}
-
-const COLLECTIONS = [
-  { slug: 'so-fly', label: 'So Fly Collection' },
-  { slug: 'mens', label: "Men's Wear" },
-  { slug: 'womens', label: "Women's Wear" },
-  { slug: 'poise', label: 'Poise Collection', parent: "Women's Wear" },
-  { slug: 'corporate', label: 'Corporate Sets' },
-  { slug: 'accessories', label: 'Accessories' },
-]
-
+export const metadata: Metadata = {title: 'Collections', description: 'Discover the five Temmari collections. Explore pieces for men and women.'}
 export default function CollectionsPage() {
-  return (
-    <main className="page page--collections">
-      <div className="page__inner">
-        <div className="eyebrow">
-          <span className="eyebrow-line" />
-          <span className="eyebrow-text">Collections</span>
-        </div>
-        <h1 className="section-heading">Browse our curated collections.</h1>
-        <div className="collections__grid">
-          {COLLECTIONS.map((collection) => (
-            <Link key={collection.slug} href={`/collections/${collection.slug}`} className="collection-card">
-              {'parent' in collection && collection.parent ? (
-                <span className="collection-card__parent">{collection.parent}</span>
-              ) : null}
-              <span>{collection.label}</span>
-            </Link>
-          ))}
-        </div>
-      </div>
-    </main>
-  )
+  return <main className="page page--collections"><div className="page__inner">
+    <div className="eyebrow"><span className="eyebrow-line" /><span className="eyebrow-text">The Temmari edit</span></div>
+    <h1 className="section-heading">A collection for <em>every expression.</em></h1>
+    <p className="page__intro">Discover your next signature piece.</p>
+    <Link className="catalog-all" prefetch={false} href="/collections/all">Explore all pieces →</Link>
+    <div className="collections__grid">
+      {COLLECTIONS.map((collection, index) => <article key={collection.slug} className="collection-card">
+        <span className="collection-card__parent">0{index + 1} / TEMMARI</span>
+        <h2><Link prefetch={false} href={`/collections/${collection.slug}`}>{collection.label}</Link></h2>
+        <p>{collection.description}</p>
+        <div className="collection-filters">{AUDIENCES.map(({value, label}) =>
+          <Link prefetch={false} key={value} aria-label={`${collection.label} · ${label}`} href={`/collections/${collection.slug}/${value}`}>{label} ↗</Link>)}</div>
+      </article>)}
+    </div>
+  </div></main>
 }

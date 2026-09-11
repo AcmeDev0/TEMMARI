@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { WA_LINK } from '@/lib/products'
 
 export default function Hero() {
   return (

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { WA_LINK } from '@/lib/products'
+import { WA_LINK } from '@/lib/commerce'
 
 export const metadata: Metadata = {
   title: 'Bespoke Tailoring — Temmari',

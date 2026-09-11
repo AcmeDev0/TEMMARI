@@ -1,4 +1,5 @@
 import {defineField, defineType} from 'sanity'
+import {COLLECTIONS, AUDIENCES, isCollection, isAudience} from '../../lib/catalog'
 
 export default defineType({
   name: 'product',
@@ -36,17 +37,26 @@ export default defineType({
       type: 'string',
       description: 'Move this product by choosing a different collection, then publish the change.',
       options: {
-        list: [
-          {title: 'So Fly Collection', value: 'so-fly'},
-          {title: "Men's Wear", value: 'mens'},
-          {title: "Women's Wear", value: 'womens'},
-          {title: "Poise Collection — Women's Wear", value: 'poise'},
-          {title: 'Corporate Sets', value: 'corporate'},
-          {title: 'Accessories', value: 'accessories'},
-        ],
+        list: COLLECTIONS.map(({slug, label}) => ({title: label, value: slug})),
         layout: 'dropdown',
       },
-      validation: Rule => Rule.required(),
+      validation: Rule => Rule.required().custom(value => isCollection(value) || 'Choose one of the five collections. Legacy values must be classified before publishing.'),
+    }),
+
+    defineField({
+      name: 'audience', title: 'Audience', type: 'string',
+      description: 'Choose Men or Women. Changing this moves the same product; no duplicate is needed.',
+      options: {list: AUDIENCES.map(({value, label}) => ({title: label, value})), layout: 'radio'},
+      validation: Rule => Rule.required().custom(value => isAudience(value) || 'Choose Men or Women.'),
+    }),
+    defineField({
+      name: 'compareAtPrice', title: 'Former / Original Price', type: 'number',
+      description: 'Optional. Only a price higher than the current price is displayed as a discount.',
+      validation: Rule => Rule.positive().custom((value, context) => {
+        if (value === undefined) return true
+        const price = context.document?.price
+        return typeof price === 'number' && value > price || 'Former price must be higher than the current price.'
+      }),
     }),
 
     defineField({
@@ -54,7 +64,7 @@ export default defineType({
       title: 'Legacy Category',
       type: 'string',
       description: 'Retained for older products. Use Collection for all new changes.',
-      hidden: true,
+      hidden: ({document}) => !document?.category,
       readOnly: true,
       options: {
         list: [
@@ -100,6 +110,10 @@ export default defineType({
           },
 
           fields: [
+            defineField({
+              name: 'view', title: 'Image View', type: 'string',
+              options: {list: ['front', 'back', 'side', 'detail', 'lifestyle', 'other']},
+            }),
             defineField({
               name: 'alt',
               title: 'Alternative Text',

@@ -1,3 +1,5 @@
+import type {Audience, CollectionSlug} from '@/lib/catalog'
+
 export interface ProductImage {
   _key?: string
   asset?: {_ref?: string; _type?: string}
@@ -13,8 +15,10 @@ export interface Product {
   slug: string
   name: string
   category: string
-  collection?: 'so-fly' | 'mens' | 'womens' | 'poise' | 'corporate' | 'accessories'
+  collection?: CollectionSlug | null
+  audience?: Audience | null
   price: number
+  compareAtPrice?: number | null
   badge?: 'New Arrival' | 'Bestseller' | 'Limited'
   description?: string
   fabric?: string
@@ -24,9 +28,9 @@ export interface Product {
   isBespoke?: boolean
   /** Placeholder gradient class until real photos are ready */
   placeholderClass?: string
-  image?: any
+  image?: ProductImage | string
   images?: ProductImage[]
-  sizeGuide?: any
+  sizeGuide?: ProductImage | string
 }
 
 export interface Collection {

@@ -1,6 +1,9 @@
 import Image from 'next/image'
+import type {Metadata} from 'next'
 import { notFound } from 'next/navigation'
-import { formatPrice, getProductBySlug, WA_LINK } from '@/lib/products'
+import { getProductBySlug } from '@/lib/products'
+import { WA_LINK } from '@/lib/commerce'
+import ProductPrice from '@/components/ui/ProductPrice'
 import { urlFor } from '@/lib/sanity'
 import type {ProductImage} from '@/types'
 
@@ -13,16 +16,21 @@ const viewLabels: Record<NonNullable<ProductImage['view']>, string> = {
   other: 'Additional view',
 }
 
-function getGalleryImageUrl(image?: unknown) {
+function getGalleryImageUrl(image?: ProductImage | string) {
   if (!image) return undefined
   if (typeof image === 'string') return image
-  return urlFor(image as any).width(900).height(1200).fit('crop').quality(88).auto('format').url()
+  return urlFor(image).width(900).height(1200).fit('crop').quality(88).auto('format').url()
 }
 
-function getSizeGuideUrl(image?: unknown) {
+function getSizeGuideUrl(image?: ProductImage | string) {
   if (!image) return undefined
   if (typeof image === 'string') return image
-  return urlFor(image as any).width(1400).fit('max').quality(90).auto('format').url()
+  return urlFor(image).width(1400).fit('max').quality(90).auto('format').url()
+}
+
+export async function generateMetadata({params}: {params: {slug: string}}): Promise<Metadata> {
+  const product = await getProductBySlug(params.slug)
+  return product ? {title: product.name, description: product.description, alternates: {canonical: `/products/${params.slug}`}} : {title: 'Product not found'}
 }
 
 export default async function ProductPage({ params }: { params: { slug: string } }) {
@@ -32,14 +40,10 @@ export default async function ProductPage({ params }: { params: { slug: string }
     return notFound()
   }
 
-  const galleryImages: ProductImage[] = product.images?.length
+  const galleryImages: (ProductImage | string)[] = product.images?.length
     ? product.images
     : product.image
-      ? [{
-          ...(typeof product.image === 'object' ? product.image : {}),
-          _key: 'legacy-image',
-          view: 'front',
-        }]
+      ? [product.image]
       : []
   const sizeGuideUrl = getSizeGuideUrl(product.sizeGuide)
 
@@ -56,12 +60,13 @@ export default async function ProductPage({ params }: { params: { slug: string }
               const imageUrl = getGalleryImageUrl(galleryImage)
               if (!imageUrl) return null
 
-              const label = galleryImage.view ? viewLabels[galleryImage.view] : `View ${index + 1}`
+              const details = typeof galleryImage === 'string' ? {} : galleryImage
+              const label = details.view ? viewLabels[details.view] : `View ${index + 1}`
               return (
-                <figure className="product__gallery-item" key={galleryImage._key ?? `${label}-${index}`}>
+                <figure className="product__gallery-item" key={details._key ?? `${label}-${index}`}>
                   <Image
                     src={imageUrl}
-                    alt={galleryImage.alt || `${product.name} — ${label}`}
+                    alt={details.alt || `${product.name} — ${label}`}
                     width={900}
                     height={1200}
                     sizes="(max-width: 768px) 100vw, 42vw"
@@ -81,7 +86,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
             <div className="product__meta">
               {product.fabric && <p><strong>Fabric</strong><span>{product.fabric}</span></p>}
               {product.colors?.length ? <p><strong>Colors</strong><span>{product.colors.join(', ')}</span></p> : null}
-              <p><strong>Price</strong><span>{formatPrice(product.price)}</span></p>
+              <p><strong>Price</strong><ProductPrice price={product.price} compareAtPrice={product.compareAtPrice} /></p>
             </div>
 
             {product.sizes?.length ? (
@@ -106,7 +111,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
               </figure>
             )}
 
-            <a href={`${WA_LINK}?text=${encodeURIComponent(`Hi! I want to order: ${product.name}`)}`} target="_blank" rel="noopener noreferrer" className="btn btn-fill">
+            <a id="quote" href={`${WA_LINK}?text=${encodeURIComponent(`Hi! I want to order: ${product.name}`)}`} target="_blank" rel="noopener noreferrer" className="btn btn-fill">
               Enquire on WhatsApp
             </a>
           </section>

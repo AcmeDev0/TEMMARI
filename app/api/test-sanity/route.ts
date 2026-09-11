@@ -4,6 +4,6 @@ import { productsQuery } from '@/lib/queries'
 export const dynamic = 'force-dynamic'
 
 export async function GET() {
-  const products = await client.fetch(productsQuery, {}, {next: {revalidate: 60}})
+  const products = await client.fetch(productsQuery, {}, {cache: 'no-store'})
   return Response.json({ count: products.length, products })
 }

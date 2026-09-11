@@ -1,13 +1,8 @@
 import Link from 'next/link'
-import { WA_LINK } from '@/lib/products'
+import {COLLECTIONS} from '@/lib/catalog'
+import { WA_LINK } from '@/lib/commerce'
 
-const COLLECTIONS = [
-  { label: '"So Fly" Collection', href: '/collections/so-fly' },
-  { label: "Men's Suits",         href: '/collections/mens'   },
-  { label: "Women's Wear",        href: '/collections/womens' },
-  { label: 'Corporate Sets',      href: '/collections/corporate' },
-  { label: 'Accessories',         href: '/collections/accessories' },
-]
+const FOOTER_COLLECTIONS = COLLECTIONS.map(({slug, label}) => ({label, href: `/collections/${slug}`}))
 
 const SERVICES = [
   { label: 'Bespoke Tailoring',   href: '/bespoke'  },
@@ -49,7 +44,7 @@ export default function Footer() {
           </div>
 
           {/* Link cols */}
-          <FooterCol title="Collections" links={COLLECTIONS} />
+          <FooterCol title="Collections" links={FOOTER_COLLECTIONS} />
           <FooterCol title="Services"    links={SERVICES}    />
           <FooterCol title="Company"     links={COMPANY}     />
         </div>

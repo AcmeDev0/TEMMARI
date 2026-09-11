@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { WA_LINK } from '@/lib/products'
+import { WA_LINK } from '@/lib/commerce'
 
 const FEATURES = [
   { title: 'All Sizes',    desc: 'Crafted for every body type, no compromises'    },

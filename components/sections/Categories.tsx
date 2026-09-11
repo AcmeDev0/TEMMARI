@@ -16,7 +16,7 @@ export default function Categories() {
           <span className="eyebrow-text">Shop by</span>
         </div>
         <h2 id="categories-heading" className="section-heading">
-          Browse <em>Categories</em>
+          Explore <em>Collections</em>
         </h2>
       </div>
 

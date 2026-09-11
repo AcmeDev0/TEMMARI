@@ -1,89 +1,35 @@
-import type { Product, Category } from '@/types'
-import { client } from '@/lib/sanity'
-import { productsQuery, productBySlugQuery, collectionProductsQuery } from '@/lib/queries'
+import {cache} from 'react'
+import type {Product, Category} from '@/types'
+import type {Audience} from './catalog'
+import {COLLECTIONS, isCollection, normalizeSearch, searchTerms} from './catalog'
+import {client} from './sanity'
+import {productsQuery, productBySlugQuery, collectionProductsQuery, audienceProductsQuery, searchProductsQuery} from './queries'
 
-export const categories: Category[] = [
-  {
-    id: 'mens',
-    name: 'Suits & Blazers',
-    label: "Men's Wear",
-    href: '/collections/mens',
-    placeholderClass: 'cb-1',
-  },
-  {
-    id: 'womens',
-    name: 'Power Dressing',
-    label: "Women's Wear",
-    href: '/collections/womens',
-    placeholderClass: 'cb-2',
-  },
-  {
-    id: 'corporate',
-    name: 'Complete Looks',
-    label: 'Corporate Sets',
-    href: '/collections/corporate',
-    placeholderClass: 'cb-3',
-  },
-]
-
+export const categories: Category[] = COLLECTIONS.map((collection, index) => ({
+  id: collection.slug, name: collection.label, label: 'The collection',
+  href: `/collections/${collection.slug}`, placeholderClass: `cb-${index % 3 + 1}`,
+}))
+// Published edits are visible on the next request, without a Next data cache.
+const fresh = {cache: 'no-store' as const}
 export async function getProducts(): Promise<Product[]> {
-  try {
-    const results = await client.fetch(productsQuery, {}, {next: {revalidate: 60}})
-    console.log('Sanity products fetched:', results.length)
-    return results
-  } catch (error) {
-    console.error('Failed to fetch products:', error)
-    return []
-  }
+  return client.fetch(productsQuery, {}, fresh)
 }
-
-export async function getProductBySlug(slug: string): Promise<Product | null> {
-  try {
-    return await client.fetch(productBySlugQuery, {slug}, {next: {revalidate: 60}})
-  } catch (error) {
-    console.error('Failed to fetch product:', error)
-    return null
-  }
+export const getProductBySlug = cache(async (slug: string): Promise<Product | null> =>
+  client.fetch(productBySlugQuery, {slug}, fresh))
+export async function getProductsForCollection(collection: string, audience?: Audience): Promise<Product[]> {
+  if (!isCollection(collection)) return []
+  return client.fetch(collectionProductsQuery, {collection, audience: audience ?? null}, fresh)
 }
-
-export async function getProductsForCollection(collectionSlug: string): Promise<Product[]> {
-  try {
-    const legacyCategoryMap: Record<string, string> = {
-      'so-fly': '__no_legacy_collection__',
-      mens: "Men's Suits",
-      womens: "Women's Collection",
-      poise: '__no_legacy_collection__',
-      corporate: 'Corporate',
-      accessories: 'Accessories',
-    }
-
-    const collectionMap: Record<string, string[]> = {
-      'so-fly': ['so-fly'],
-      mens: ['mens'],
-      womens: ['womens', 'poise'],
-      poise: ['poise'],
-      corporate: ['corporate'],
-      accessories: ['accessories'],
-    }
-
-    const legacyCategory = legacyCategoryMap[collectionSlug]
-    const collections = collectionMap[collectionSlug]
-    if (!legacyCategory || !collections) return []
-
-    return await client.fetch(collectionProductsQuery, {
-      collections,
-      includeNamedPoise: collectionSlug === 'poise',
-      legacyCategory,
-    }, {next: {revalidate: 60}})
-  } catch (error) {
-    console.error('Failed to fetch collection products:', error)
-    return []
-  }
+export async function getProductsForAudience(audience: Audience): Promise<Product[]> {
+  return client.fetch(audienceProductsQuery, {audience}, fresh)
 }
-
-export function formatPrice(amount: number): string {
-  return `₦${amount.toLocaleString('en-NG')}`
+export interface SearchResults { products: Product[]; total: number }
+export async function searchProducts(query: string, page = 1, limit = 24): Promise<SearchResults> {
+  const terms = searchTerms(query)
+  if (!terms.length) return {products: [], total: 0}
+  const size = Math.min(24, Math.max(1, limit))
+  const offset = (Math.min(100, Math.max(1, page)) - 1) * size
+  return client.fetch(searchProductsQuery, {
+    terms, exact: normalizeSearch(query).toLowerCase(), offset, end: offset + size,
+  }, fresh)
 }
-
-export const WA_NUMBER = process.env.NEXT_PUBLIC_WA_NUMBER ?? '2348164599116'
-export const WA_LINK = `https://wa.me/${WA_NUMBER}`
